@@ -23,7 +23,7 @@ h1{margin:0;font-size:clamp(24px,3vw,36px);font-weight:900;line-height:1.1;lette
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tb{flex:none;min-height:46px;padding:0 18px;border-radius:24px;border:0;cursor:pointer;font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 0 rgba(0,0,0,.35);white-space:nowrap}
 .tb:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
-.tb.quiz{background:#ffd166;color:#3a2600}.tb.unit{background:#ff7a59;color:#2b0d03}.tb.voc{background:#5ccaff;color:#032333}
+.tb.quiz{background:#ffd166;color:#3a2600}.tb.mcq{background:#ffe7a8;color:#3a2600}.tb.unit{background:#ff7a59;color:#2b0d03}.tb.voc{background:#5ccaff;color:#032333}
 #q{min-height:46px;font-size:16px;padding:0 16px;border-radius:24px;border:1px solid #3c7fb1;background:#081f35;width:230px}
 #q::placeholder{color:#8fb0c6}
 .wrap{display:grid;grid-template-columns:250px minmax(0,1fr) 290px;grid-template-areas:'lines stage layers';gap:16px;padding:6px max(3vw,14px) 18px;max-width:1480px;margin:0 auto;align-items:start}
@@ -94,7 +94,7 @@ button.card:hover{background:rgba(20,60,94,.7)}
 .empty{color:var(--mute);font-size:15px;margin:0}
 .fact{background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.3);border-radius:12px;padding:9px 13px;font-size:15px}
 .dia{width:100%;height:auto;display:block;margin:8px 0;border-radius:10px;background:#0a2742}
-.season{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.season{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}
 .season div{border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px;color:var(--mute)}
 .season strong{display:block;color:var(--ink);font-size:15px}
 .q{font-size:20px;font-weight:700;line-height:1.45;margin:10px 0}
@@ -105,6 +105,13 @@ button.card:hover{background:rgba(20,60,94,.7)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btn{min-height:42px;padding:0 16px;border-radius:22px;border:1px solid #3c7fb1;background:#123a5e;cursor:pointer;font-size:15px;font-weight:700}
 .btn.hot{background:#ffd166;color:#3a2600;border-color:#ffd166}
+/* exam options */
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid #2c6896;background:#0b2742;cursor:pointer;font-size:16px;line-height:1.5}
+.opt:hover:not([disabled]){background:#143c5e;border-color:#4f97cf}
+.opt.ok{border-color:#6edc96;background:rgba(110,220,150,.16)}.opt.no{border-color:#ff7a59;background:rgba(255,122,89,.14)}
+.opt[disabled]{cursor:default}
+.climo{max-width:520px}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(2,10,20,.72);z-index:20;display:grid;place-items:center;padding:16px;animation:pin .2s ease-out}
 .mbox{width:min(980px,100%);max-height:90vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#103556,#0a2540 60%);border:1px solid #3c7fb1;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
@@ -151,7 +158,8 @@ td{color:#dbe8f0}
   <div class="tools">
     <button class="tb lines dbtn" id="openLines">≡ 線狀圖徵</button>
     <button class="tb layers dbtn" id="openLayers">≡ 圖層</button>
-    <button class="tb quiz" id="bQuiz">✎ 小測驗</button>
+    <button class="tb quiz" id="bQuiz">✎ 地圖測驗</button>
+    <button class="tb mcq" id="bMCQ">▤ 學測題</button>
     <button class="tb unit" id="bUnit">★ 單元重點</button>
     <button class="tb voc" id="bVoc">Aa 中英單字</button>
     <input id="q" list="dl" placeholder="搜尋國家（中文或英文）" autocomplete="off" aria-label="搜尋國家">
@@ -576,6 +584,108 @@ const UNIT=[
  ['台灣相關考點',`<ul><li><b>北回歸線</b>經過嘉義、花蓮，台灣橫跨熱帶與副熱帶。</li><li><b>季風</b>：冬季東北季風，北部、東北部迎風多雨（基隆「雨港」）；夏季西南季風，中南部多雨。</li><li><b>梅雨</b>：5–6 月滯留鋒面帶來連續降雨。</li><li><b>颱風</b>：7–9 月最多，路徑受太平洋高壓影響；帶來災害也帶來水資源。</li><li><b>洋流</b>：黑潮終年沿東岸北上；冬季寒冷的中國沿岸流沿台灣海峽西側南下，夏季南海暖流北上。</li><li><b>焚風</b>：颱風或西南氣流越過中央山脈，台東常出現乾熱焚風。</li><li><b>澎湖</b>：冬季東北季風強勁，地勢平坦缺乏屏障，風特別大。</li><li><b>聖嬰</b>：常見冬季偏暖、春雨偏多；反聖嬰常見冬冷、春旱。</li></ul>`]
 ];
 
+
+/* ---------- climographs (monthly normals) ---------- */
+const CITIES=[
+ {id:'taipei',zh:'台北',en:'Taipei',cn:'台灣',ll:[121.5,25.05],ty:'副熱帶季風氣候',grp:'sub',t:[16.4,16.9,18.8,22.3,25.6,28.2,29.9,29.5,27.7,24.6,21.9,18.2],p:[93.8,102.4,107.8,101.4,225.2,234.6,214.2,236.5,236.8,162.6,89.3,96.9],src:'中央氣象署 1991–2020',why:'終年溫暖、全年有雨。5–6 月梅雨鋒面、7–9 月颱風與夏季午後雷陣雨，讓夏半年雨量最多；冬季東北季風也替北部帶來降雨。',cause:'梅雨鋒面、颱風與冬季東北季風，使全年都有降雨'},
+ {id:'sing',zh:'新加坡',en:'Singapore',cn:'新加坡',ll:[103.8,1.35],ty:'熱帶雨林氣候',grp:'rf',t:[26.8,27.3,27.8,28.2,28.6,28.5,28.2,28.1,28.0,27.9,27.2,26.8],p:[221.6,105.1,151.7,164.3,164.3,135.3,146.6,146.9,124.9,168.3,252.3,331.9],src:'新加坡國家環境局 1991–2020',why:'每個月平均氣溫都在 27–29°C，年溫差不到 2°C；每月雨量都超過 100 mm，沒有乾季。11–1 月東北季風期間雨量最多。',cause:'終年位在赤道低壓帶附近，空氣受熱上升、對流旺盛'},
+ {id:'manaus',zh:'瑪瑙斯',en:'Manaus',cn:'巴西',ll:[-60.0,-3.1],ty:'熱帶雨林氣候',grp:'rf',t:[26.6,26.6,26.6,26.7,27.0,27.3,27.5,28.2,28.6,28.5,28.0,27.2],p:[305.6,296.8,320.9,331.0,233.3,117.2,67.1,56.1,79.0,113.9,188.0,253.5],src:'巴西國家氣象局 1991–2020',why:'亞馬遜雨林中心，終年高溫、年溫差很小。12–5 月雨量非常多；7–9 月雨量較少，但仍有雨。',cause:'終年位在赤道低壓帶附近，空氣受熱上升、對流旺盛'},
+ {id:'mumbai',zh:'孟買',en:'Mumbai',cn:'印度',ll:[72.83,18.9],ty:'熱帶季風氣候',grp:'tm',t:[24.9,25.5,27.3,29.2,30.7,29.3,27.7,27.5,27.9,29.1,28.7,26.7],p:[0.6,0.4,0.7,0.2,15.9,506.0,768.5,471.9,355.6,81.7,8.5,3.4],src:'印度氣象局（Colaba 測站）1991–2020',why:'6–9 月西南季風帶來全年絕大部分雨量（7 月約 770 mm），12–4 月幾乎無雨。最熱月在 5 月，季風雨季開始後氣溫反而略降。',cause:'夏季西南季風從印度洋帶來大量水氣，冬季吹乾燥的東北季風'},
+ {id:'darwin',zh:'達爾文',en:'Darwin',cn:'澳洲',ll:[130.84,-12.46],ty:'熱帶莽原氣候',grp:'sv',t:[28.6,28.4,28.6,28.6,27.3,25.6,25.2,25.9,28.0,29.3,29.6,29.3],p:[470.7,412.4,313.7,105.1,20.7,2.1,0.9,0.8,14.3,68.9,143.5,279.3],src:'Darwin 機場 1991–2020（月均溫以平均最高、最低溫取平均）',why:'南半球：11–4 月（南半球夏季）是雨季，5–9 月幾乎無雨，乾濕季非常分明。終年高溫。',cause:'南半球夏季赤道低壓帶南移並吹西北季風，冬季受東南信風控制而乾燥'},
+ {id:'cairo',zh:'開羅',en:'Cairo',cn:'埃及',ll:[31.24,30.04],ty:'熱帶沙漠氣候',grp:'ds',t:[14.4,15.6,18.3,21.8,25.6,28.2,29.1,29.2,27.6,24.6,20.0,15.9],p:[4.8,3.8,6.3,1.3,0.2,0,0,0,0,0.7,4.3,3.4],src:'開羅機場 1991–2020',why:'每個月雨量都接近 0，全年約 25 mm。夏季炎熱、冬季溫和，年溫差約 15°C。',cause:'終年受副熱帶高壓籠罩，空氣下沉、不易成雲'},
+ {id:'lima',zh:'利馬',en:'Lima',cn:'秘魯',ll:[-77.04,-12.05],ty:'沙漠氣候（寒流沿岸）',grp:'cd',t:[23.7,24.6,24.2,22.2,20.2,18.6,17.8,17.3,17.5,18.5,19.8,21.6],p:[0.8,0.4,0.4,0.1,0.3,0.7,1.0,1.5,0.7,0.2,0.1,0.2],src:'Jorge Chávez 機場 1991–2020',why:'雖然位在熱帶，氣溫卻只有 17–25°C，比同緯度涼得多；全年雨量只有約 6 mm，冬季（6–9 月）常有濃霧。南半球：最熱月在 2 月。',cause:'沿岸秘魯涼流使空氣下冷上暖、大氣穩定，只起霧不下雨'},
+ {id:'rome',zh:'羅馬',en:'Rome',cn:'義大利',ll:[12.5,41.9],ty:'地中海型氣候',grp:'md',t:[7.5,8.0,10.7,13.6,18.0,22.5,25.1,25.4,21.0,17.0,12.4,8.5],p:[65.6,62.8,58.6,68.6,56.9,30.1,19.8,30.2,64.9,88.1,108.2,98.3],src:'Ciampino 機場 1991–2020',why:'夏季（7 月）雨量最少且最熱，秋冬（10–12 月）雨量最多：典型「夏乾冬雨」。',cause:'夏季受北移的副熱帶高壓籠罩，冬季進入盛行西風帶'},
+ {id:'sf',zh:'舊金山',en:'San Francisco',cn:'美國',ll:[-122.42,37.77],ty:'地中海型氣候',grp:'md',t:[11.2,12.3,13.1,13.6,14.3,15.4,15.7,16.5,17.2,16.7,14.0,11.4],p:[112,111,80,41,18,5.1,0.25,1.5,2.5,24,66,121],src:'舊金山市區 1991–2020（原始資料為 °F、英寸）',why:'夏乾冬雨，但夏天只有約 16°C，最熱月延到 9 月：沿岸加利福尼亞涼流與夏季海霧讓夏天非常涼爽。',cause:'夏季受北移的副熱帶高壓籠罩，冬季進入盛行西風帶'},
+ {id:'perth',zh:'伯斯',en:'Perth',cn:'澳洲',ll:[115.86,-31.95],ty:'地中海型氣候',grp:'md',t:[24.8,25.0,23.3,19.9,16.5,14.1,13.3,13.9,15.2,17.6,20.6,23.1],p:[16.7,13.1,20.0,35.9,86.2,127.1,147.0,122.7,79.3,39.5,24.2,9.4],src:'Perth Metro 1993–2023',why:'南半球的地中海型氣候：6–8 月（南半球冬季）雨量最多，12–2 月（夏季）乾熱，跟羅馬的圖形左右相反。',cause:'夏季受副熱帶高壓籠罩，冬季進入盛行西風帶（南半球季節相反）'},
+ {id:'london',zh:'倫敦',en:'London',cn:'英國',ll:[-0.13,51.5],ty:'溫帶海洋性氣候',grp:'mo',t:[5.9,6.2,8.4,10.7,13.8,16.7,18.8,18.7,15.9,12.4,8.8,6.3],p:[43.9,39.9,36.5,38.6,44.0,49.3,36.3,53.0,52.4,58.3,59.9,50.7],src:'Greenwich Park 1991–2020',why:'冬季均溫仍在 5°C 以上、夏季不到 20°C，年溫差小；每月雨量都在 35–60 mm，分配平均。',cause:'終年吹從海洋來的盛行西風，又有北大西洋暖流調節'},
+ {id:'beijing',zh:'北京',en:'Beijing',cn:'中國',ll:[116.4,39.9],ty:'溫帶季風氣候',grp:'em',t:[-2.7,0.6,7.5,15.1,21.3,25.3,27.2,26.1,21.2,13.8,5.2,-1.0],p:[2.2,5.8,8.6,21.7,36.1,72.4,169.7,113.4,53.7,28.7,13.5,2.2],src:'中國氣象局 1991–2020',why:'7–8 月雨量集中、氣溫也最高（雨熱同季）；冬季乾冷，1 月低於 0°C。年溫差約 30°C。',cause:'夏季東南季風帶來海洋水氣，冬季吹寒冷乾燥的西北季風'},
+ {id:'moscow',zh:'莫斯科',en:'Moscow',cn:'俄羅斯',ll:[37.62,55.75],ty:'溫帶大陸性氣候',grp:'ec',t:[-6.2,-5.9,-0.7,6.9,13.6,17.3,19.7,17.6,11.9,5.8,-0.5,-4.4],p:[53,44,39,37,61,78,84,78,66,70,52,51],src:'VDNKh 測站 1991–2020',why:'冬季均溫低於 0°C 長達 4–5 個月，夏季溫和，年溫差約 26°C；全年都有降水，夏季稍多。',cause:'深居大陸內部、海洋調節小，全年有西風帶來的少量降水'},
+ {id:'barrow',zh:'烏特恰維克',en:'Utqiaġvik (Barrow)',cn:'美國阿拉斯加',ll:[-156.79,71.29],ty:'苔原氣候',grp:'tu',t:[-24.2,-24.4,-23.6,-15.6,-5.2,2.2,5.4,4.3,0.9,-6.0,-14.6,-21.3],p:[3.6,5.3,4.6,4.6,7.1,11,25,28,20,14,9.4,5.6],src:'機場測站 1991–2020（原始資料為 °F、英寸）',why:'一年有 8–9 個月均溫低於 0°C，最暖的 7 月也只有約 5°C（低於 10°C）；全年降水很少。',cause:'高緯度、太陽高度角低，空氣寒冷乾燥、水氣少'}
+];
+const NHEMI=c=>c.ll[1]>=0;
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const stat=c=>{const mx=Math.max(...c.t),mn=Math.min(...c.t),pi=c.p.indexOf(Math.max(...c.p)),pd=c.p.indexOf(Math.min(...c.p));return{avg:(sum(c.t)/12).toFixed(1),rng:(mx-mn).toFixed(1),tot:Math.round(sum(c.p)),hot:c.t.indexOf(mx)+1,wet:pi+1,dry:pd+1}};
+function climo(c){
+  const W=360,H=230,l=40,r=44,tp=18,bt=28,iw=W-l-r,ih=H-tp-bt;
+  const tmn=Math.min(0,Math.floor(Math.min(...c.t)/10)*10),tmx=Math.max(30,Math.ceil(Math.max(...c.t)/10)*10);
+  const pmx0=Math.max(...c.p),step=pmx0>400?200:pmx0>200?100:50,pmx=Math.max(100,Math.ceil(pmx0/step)*step);
+  const xs=i=>l+iw*(i+.5)/12,yt=v=>tp+ih*(1-(v-tmn)/(tmx-tmn)),yp=v=>tp+ih*(1-v/pmx);
+  let s=`<svg class="dia climo" viewBox="0 0 ${W} ${H}" role="img" aria-label="雨溫圖"><rect width="${W}" height="${H}" fill="#0a2742"/>`;
+  for(let v=tmn;v<=tmx;v+=10){const y=yt(v);s+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="${v===0?'#6f8fa8':'#1f4a6e'}" stroke-width="1"/><text x="${l-6}" y="${y+4}" fill="#ffb39f" font-size="11" text-anchor="end">${v}</text>`}
+  for(let v=0;v<=pmx;v+=step){s+=`<text x="${W-r+6}" y="${yp(v)+4}" fill="#a6e1ff" font-size="11">${Math.round(v)}</text>`}
+  c.p.forEach((v,i)=>{const bw=iw/12*.62,y=yp(v);s+=`<rect x="${xs(i)-bw/2}" y="${y}" width="${bw}" height="${Math.max(0,tp+ih-y)}" fill="#5ccaff" opacity=".75"/>`});
+  s+=`<polyline points="${c.t.map((v,i)=>xs(i)+','+yt(v)).join(' ')}" fill="none" stroke="#ff7a59" stroke-width="2.5"/>`+c.t.map((v,i)=>`<circle cx="${xs(i)}" cy="${yt(v)}" r="3" fill="#ff7a59"/>`).join('');
+  for(let i=0;i<12;i++)s+=`<text x="${xs(i)}" y="${H-10}" fill="#cfe3f0" font-size="11" text-anchor="middle">${i+1}</text>`;
+  s+=`<text x="${l-6}" y="11" fill="#ffb39f" font-size="11" text-anchor="end">°C</text><text x="${W-r+6}" y="11" fill="#a6e1ff" font-size="11">mm</text><text x="${W/2}" y="11" fill="#9db7ca" font-size="11" text-anchor="middle">月份 →  折線：氣溫　長條：雨量</text></svg>`;
+  return s;
+}
+const STEPS='<ol style="margin:4px 0 0;padding-left:20px;font-size:15px;color:#d4e3ec"><li><b>看最熱月</b>：在 7 月前後 → 北半球；在 1 月前後 → 南半球。</li><li><b>看氣溫</b>：最冷月 ≥ 18°C → 熱帶；最暖月 < 10°C → 寒帶；年溫差大 → 內陸、小 → 近海或低緯。</li><li><b>看雨量分配</b>：終年多雨、夏雨冬乾、夏乾冬雨、全年少雨。</li><li><b>綜合判斷</b>氣候類型，再推成因（氣壓帶、季風、洋流、地形）。</li></ol>';
+function cityHTML(c,reveal){
+  const s=stat(c);
+  return `<div class="nm">${c.zh}・雨溫圖</div><div class="en">${c.en}，${c.cn}・${fmt(c.ll[1],'N','S')}</div>${climo(c)}
+  <div class="season"><div>年均溫<strong>${s.avg}°C</strong></div><div>年溫差<strong>${s.rng}°C</strong></div><div>年雨量<strong>${s.tot} mm</strong></div><div>最熱月／最濕月<strong>${s.hot} 月／${s.wet} 月</strong></div></div>
+  <small style="color:var(--mute);font-size:12.5px">資料：${c.src}</small>
+  ${reveal?`<h3>氣候類型</h3><div class="card mk"><b>${c.ty}</b><p>${c.why}</p><small>主要成因：${c.cause}</small></div>`:`<h3>先自己判讀看看</h3>${STEPS}<div class="acts"><button class="btn hot" data-reveal="${c.id}">看答案：這是什麼氣候？</button></div>`}
+  ${reveal?`<h3>判讀步驟</h3>${STEPS}`:''}<h3>其他城市</h3>`+CITIES.filter(x=>x!==c).map(x=>`<button class="card mk" data-city="${x.id}"><b>${x.zh}</b><i>${x.en}</i></button>`).join('');
+}
+CITIES.forEach(c=>MARKS.push({id:'city_'+c.id,k:'city',ll:c.ll,zh:c.zh+'（雨溫圖）',en:c.en,city:c}));
+UNIT.splice(2,0,['雨溫圖判讀',`<p>雨溫圖用<b>折線</b>表示各月平均氣溫、<b>長條</b>表示各月雨量，是氣候單元最常見的圖表題。</p>${STEPS}`+T(['圖形特徵','可能的氣候','例子'],[
+ ['終年高溫、每月都多雨','熱帶雨林','新加坡、瑪瑙斯'],['終年高溫、夏雨冬乾','熱帶莽原／熱帶季風','達爾文、孟買'],['每月雨量都接近 0','沙漠','開羅、利馬'],['夏熱少雨、冬溫多雨','地中海型','羅馬、舊金山、伯斯'],['年溫差小、每月雨量平均','溫帶海洋性','倫敦'],['夏季高溫多雨、冬季乾冷低於 0°C','溫帶季風','北京'],['冬季長期低於 0°C、年溫差大','溫帶大陸性','莫斯科'],['最暖月 < 10°C','苔原','烏特恰維克']])+`<p>地球儀上的「雨溫圖城市」標記可以點開 14 個代表城市的實際雨溫圖（多為 1991–2020 年平均）。</p>`]);
+
+/* ---------- exam-style multiple choice ---------- */
+const MCQ=[
+ {q:'某漁場位於南美洲西岸低緯度海域，每隔數年漁獲量驟減，同時原本乾燥的沿岸出現豪雨。造成漁獲驟減的主要原因為何？',o:['東南信風減弱，沿岸湧升流變弱','寒暖流交會位置向北移動','颱風生成次數增加，破壞漁場','冰山隨寒流北上，海水變冷'],a:0,e:'這是聖嬰現象：信風減弱，暖水東移，秘魯外海湧升流減弱，營養鹽不足，鯷魚漁獲大減。'},
+ {q:'甲港位於北緯 69°，冬季港口不結冰；乙港位於北緯 43°，冬季卻需要破冰船。甲港不結冰的主要原因為何？',o:['受北大西洋暖流的延伸影響','受副熱帶高壓下沉氣流影響','附近有大量地熱活動','位於赤道低壓帶附近'],a:0,e:'甲港是摩爾曼斯克，北大西洋暖流的延伸讓它成為不凍港；乙港是海參崴，冬季受西伯利亞冷空氣與寒流影響。'},
+ {q:'某地夏季乾燥炎熱、冬季溫和多雨，盛產橄欖、葡萄與柑橘。該地夏季乾燥的主要原因為何？',o:['夏季受北移的副熱帶高壓籠罩','夏季吹從大陸吹出的離岸季風','沿岸終年有寒流經過','位於山脈背風側的雨影區'],a:0,e:'地中海型氣候：夏季副熱帶高壓北移籠罩、空氣下沉；冬季盛行西風帶來雨水。'},
+ {q:'紐約（約 41°N）與里斯本（約 39°N）緯度相近，但 1 月里斯本明顯比紐約溫暖。主要原因為何？',o:['大陸西岸冬季受海洋吹來的盛行西風與暖流調節','里斯本海拔比紐約低很多','紐約受寒冷的赤道低壓帶影響','里斯本冬季受副熱帶高壓下沉增溫'],a:0,e:'中緯度大陸西岸冬季吹來自海洋的西風，又有北大西洋暖流；東岸則受大陸冷空氣影響，冬季較冷。'},
+ {q:'台灣冬季時，基隆、宜蘭經常陰雨綿綿，台南、高雄卻多晴朗乾燥。造成此差異的主要原因為何？',o:['東北季風在北部、東北部迎風坡抬升降雨，中南部位於背風側','南部受副熱帶高壓籠罩','黑潮只流經台灣北部','中南部冬季吹西南季風'],a:0,e:'冬季東北季風吹向台灣，北部與東北部是迎風面，形成地形雨；中南部在中央山脈背風側，是乾季。'},
+ {q:'颱風（熱帶氣旋）很少在南北緯 5° 以內的赤道附近生成，主要原因為何？',o:['科氏力太小，氣流不易形成旋轉','海水溫度太低','信風太強，吹散雲層','受副熱帶高壓下沉氣流控制'],a:0,e:'熱帶氣旋需要科氏力讓氣流旋轉，赤道附近科氏力接近 0。赤道海溫其實很高。'},
+ {q:'阿他加馬沙漠位於南美洲西岸、南緯 20° 附近，是世界上最乾燥的地區之一。下列哪一組因素與其成因最相關？',o:['副熱帶高壓、沿岸寒流','赤道低壓帶、沿岸暖流','盛行西風、極地高壓','東北季風、熱帶氣旋'],a:0,e:'副熱帶高壓空氣下沉；秘魯涼流使大氣下冷上暖、穩定不易降雨。'},
+ {q:'某海域 1 月的等溫線明顯向高緯度方向凸出，最可能的原因為何？',o:['有暖流經過','有寒流經過','位於副熱帶高壓帶','位於雨影區'],a:0,e:'暖流把低緯的熱量帶往高緯，使等溫線向高緯凸出；寒流則使等溫線向低緯凸出。'},
+ {q:'聖嬰現象發生時，下列哪一種情形最可能出現？',o:['印尼、澳洲東部出現乾旱與森林火災','秘魯沿岸漁獲量明顯增加','東太平洋沿岸湧升流增強','澳洲東部豪雨、洪水頻繁'],a:0,e:'聖嬰年暖水與上升氣流東移，西太平洋（印尼、澳洲）降雨減少；澳洲東部豪雨較常出現在反聖嬰年。'},
+ {q:'北印度洋的表層洋流在冬季（1 月）呈現哪一種流動方向？',o:['逆時針，配合東北季風','順時針，配合西南季風','終年順時針','終年由西向東'],a:0,e:'北印度洋是季風洋流：冬季東北季風 → 逆時針；夏季西南季風 → 順時針。'},
+ {q:'南亞夏季的西南季風，與下列哪一個過程最有關？',o:['南半球的東南信風越過赤道後，受科氏力偏轉成西南風','盛行西風帶南移到印度','極地東風帶來北冰洋水氣','沿岸寒流使空氣下沉'],a:0,e:'夏季氣壓帶北移，南半球東南信風越過赤道後向右偏轉，加上海陸熱力差異，形成西南季風。'},
+ {q:'全球海洋輸送帶（熱鹽環流）中，表層海水大量下沉成為深層洋流的主要地點在哪裡？',o:['北大西洋格陵蘭與挪威外海','赤道太平洋','地中海東部','孟加拉灣'],a:0,e:'北大西洋高緯海水冷又鹹、密度大而下沉，驅動輸送帶。'},
+ {q:'塔克拉瑪干沙漠位於中亞的塔里木盆地，四周有高山環繞。其乾燥的主要原因為何？',o:['距海遙遠且高山阻擋海洋水氣','位於副熱帶高壓帶正下方','沿岸有強烈寒流','終年受赤道低壓帶控制'],a:0,e:'屬於內陸型沙漠：深居大陸內部、周圍高山阻擋水氣。'},
+ {q:'加拿大紐芬蘭外海的漁場，與秘魯漁場的形成原因有何不同？',o:['紐芬蘭為寒暖流交會；秘魯為湧升流','紐芬蘭為湧升流；秘魯為寒暖流交會','兩者都是寒暖流交會','兩者都是暖流帶來營養鹽'],a:0,e:'紐芬蘭：拉布拉多寒流與墨西哥灣流交會，加上大淺灘；秘魯：離岸風造成湧升流。'},
+ {q:'南半球中緯度大陸西岸（例如澳洲伯斯）的雨季出現在 6–8 月，主要原因為何？',o:['南半球冬季時氣壓帶北移，盛行西風帶來降雨','南半球冬季時赤道低壓帶南移','6–8 月吹從陸地來的季風','6–8 月熱帶氣旋最多'],a:0,e:'6–8 月是南半球冬季，氣壓帶隨太陽直射點北移，盛行西風帶移到伯斯一帶帶來降雨。'},
+ {q:'北半球中低緯度的大洋，大陸東岸多為暖流的主要原因為何？',o:['信風把赤道附近的暖水吹向大洋西側，再沿大陸東岸北上','大陸東岸的海水比較淺','大陸東岸吹離岸風造成湧升流','極地東風把冷水推向大陸西岸，東岸因此變暖'],a:0,e:'信風推動赤道洋流向西，遇到大陸後沿東岸往高緯流動，形成順時針環流中的暖流（例如黑潮、墨西哥灣流）。'}
+];
+function genClimoQ(kind,used){
+  const pool=CITIES.filter(c=>!used.has(c.id)&&(kind!=='hemi'||Math.abs(c.ll[1])>=15)&&(kind!=='cause'||c.id!=='manaus'));
+  const c=pool[Math.floor(Math.random()*pool.length)];used.add(c.id);
+  const others=d3.shuffle(CITIES.filter(x=>x.grp!==c.grp));
+  const pickGrp=n=>{const out=[],seen=new Set([c.grp]);for(const x of others)if(!seen.has(x.grp)){seen.add(x.grp);out.push(x);if(out.length===n)break}return out};
+  let q,o,e;
+  if(kind==='city'){q='下圖為某城市的雨溫圖。這個城市最可能是哪一個？';o=[c,...pickGrp(3)].map(x=>`${x.zh}（${x.cn}）`);e=`這是${c.zh}的雨溫圖，屬${c.ty}。${c.why}`}
+  else if(kind==='type'){q='下圖雨溫圖所代表的氣候類型，最可能是哪一種？';o=[c.ty,...pickGrp(3).map(x=>x.ty)];e=`這是${c.zh}（${c.cn}）。${c.why}`}
+  else if(kind==='hemi'){const N=NHEMI(c);q='根據下圖雨溫圖，這個城市位在哪個半球？判斷依據為何？';o=[N?'北半球，因為最熱月在 7 月前後':'南半球，因為最熱月在 1 月前後',N?'南半球，因為最熱月在 1 月前後':'北半球，因為最熱月在 7 月前後',N?'南半球，因為雨量集中在冬季':'北半球，因為雨量集中在夏季','無法判斷，因為雨溫圖沒有標示經緯度'];e=`這是${c.zh}（${c.cn}），最熱月在 ${stat(c).hot} 月，所以位在${N?'北':'南'}半球。`}
+  else{q='造成下圖雨量分配特徵的主要原因，最可能是哪一項？';o=[c.cause,...pickGrp(3).map(x=>x.cause)];e=`這是${c.zh}（${c.ty}）。${c.why}`}
+  return{q,svg:climo(c),o,a:0,e};
+}
+let mq=null;
+function startMCQ(){
+  if(popOpen)closePop();
+  const used=new Set(),g=['city','type','hemi','cause'].map(k=>genClimoQ(k,used));
+  const s=d3.shuffle(MCQ.slice()).slice(0,6);
+  const list=d3.shuffle([...g,...s]).map(x=>{const idx=d3.shuffle(x.o.map((_,i)=>i));return{...x,o:idx.map(i=>x.o[i]),a:idx.indexOf(x.a)}});
+  mq={list,i:0,score:0,ans:null};renderMCQ();
+}
+function renderMCQ(){
+  const x=mq.list[mq.i],n=mq.list.length,L2='ABCD';
+  const opts=x.o.map((t,i)=>{let cls='opt';if(mq.ans!=null){if(i===x.a)cls+=' ok';else if(i===mq.ans)cls+=' no'}return `<button class="${cls}" data-o="${i}" ${mq.ans!=null?'disabled':''}><b>(${L2[i]})</b> ${t}</button>`}).join('');
+  const fb=mq.ans==null?'':`<div class="fb ${mq.ans===x.a?'ok':'no'}"><b>${mq.ans===x.a?'答對了！':'答案是 ('+L2[x.a]+')'}</b><br>${x.e}</div>`;
+  openModal('學測模擬題',[['',`<div class="chips" style="margin-top:0"><span class="chip">第 ${mq.i+1} / ${n} 題</span><span class="chip">得分 ${mq.score}</span></div><div class="prog"><span style="width:${(mq.i+(mq.ans!=null?1:0))/n*100}%"></span></div><div class="q">${x.q}</div>${x.svg?`<div style="max-width:520px">${x.svg}</div>`:''}<div class="opts">${opts}</div>${fb}<div class="acts">${mq.ans!=null?`<button class="btn hot" data-mq="next">${mq.i+1<n?'下一題 →':'看成績'}</button>`:''}<button class="btn" data-mq="end">結束</button></div>`]]);
+  if(mq.ans!=null){const f=$('mbody').querySelector('.fb');if(f)f.scrollIntoView({block:'nearest'})}
+}
+$('mbody').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!mq)return;
+  if(b.dataset.o!=null&&mq.ans==null){mq.ans=+b.dataset.o;if(mq.ans===mq.list[mq.i].a)mq.score++;renderMCQ()}
+  else if(b.dataset.mq==='next'){mq.i++;mq.ans=null;if(mq.i<mq.list.length)renderMCQ();else{const s=mq.score,n=mq.list.length;mq=null;openModal('學測模擬題',[['',`<div class="q">得分 ${s} / ${n}</div><p class="empty">${s>=n-1?'很穩！氣候與洋流的因果關係掌握得很好。':s>=n/2?'不錯！把答錯的題目對照「單元重點」再看一次。':'建議先看「單元重點」和雨溫圖城市，再挑戰一次。'}</p><div class="acts"><button class="btn hot" id="mqAgain">再做一回</button></div>`]]);$('mqAgain').onclick=startMCQ}}
+  else if(b.dataset.mq==='end'){mq=null;closeModal()}
+});
+
+
 /* ---------- data prep ---------- */
 const land=topojson.feature(TOPO,TOPO.objects.countries).features;
 const borders=topojson.mesh(TOPO,TOPO.objects.countries,(a,b)=>a!==b);
@@ -598,7 +708,7 @@ const LAYERS=[
  ['g','基本'],['spin','自動旋轉','地球持續轉動','#ffd166'],['ocean','海洋名稱','五大洋標示','#9fd8ff'],['lat','緯線','赤道、回歸線、極圈','#ffe08a'],
  ['g','大氣'],['wind','盛行風・季風','白色箭頭；紫色為季風','#eaf3f8'],['press','氣壓帶','黃＝高壓 H、藍＝低壓 L','#ffbe5a'],['tc','熱帶氣旋','颱風、颶風、氣旋路徑','#ff6fb1'],['iso','1月 0°C 等溫線','洋流與季風的影響','#7ef0ff'],
  ['g','海洋'],['cur','洋流','紅＝暖流、藍＝寒流','linear-gradient(90deg,#ff7a59 50%,#5ccaff 50%)'],['gyre','環流方向','順時針／逆時針','#cfe3f0'],['conv','全球輸送帶','表層暖水與深層冷水','linear-gradient(90deg,#ffcf5a 50%,#b98bff 50%)'],
- ['g','考點標記'],['fish','四大漁場','','#ffd166'],['desert','沙漠成因','','#e8c27a'],['port','不凍港・結冰港','','#7be0a0'],['clim','氣候類型','','linear-gradient(90deg,#3ddc84,#ff9f6b,#6fb7ff,#b79cff)'],['rain','雨影・焚風','','#9fe3c0']
+ ['g','考點標記'],['fish','四大漁場','','#ffd166'],['desert','沙漠成因','','#e8c27a'],['port','不凍港・結冰港','','#7be0a0'],['clim','氣候類型','','linear-gradient(90deg,#3ddc84,#ff9f6b,#6fb7ff,#b79cff)'],['rain','雨影・焚風','','#9fe3c0'],['city','雨溫圖城市','14 個代表城市','#ff9fb0']
 ];
 const LATS=[{zh:'北極圈 66.5°N',la:66.56},{zh:'北回歸線 23.5°N',la:23.44},{zh:'赤道 0°',la:0},{zh:'南回歸線 23.5°S',la:-23.44},{zh:'南極圈 66.5°S',la:-66.56}];
 CONV[0].zh='輸送帶・表層暖水';CONV[1].zh='輸送帶・深層冷水';
@@ -730,10 +840,11 @@ function draw(t){
     if(m.k==='fish'){ctx.beginPath();ctx.ellipse(x,y,8,5,0,0,7);ctx.moveTo(x-7,y);ctx.lineTo(x-13,y-5);ctx.lineTo(x-13,y+5);ctx.closePath();ctx.fillStyle='#ffd166';ctx.stroke();ctx.fill()}
     else if(m.k==='desert'){ctx.beginPath();ctx.moveTo(x,y-8);ctx.lineTo(x+9,y+6);ctx.lineTo(x-9,y+6);ctx.closePath();ctx.fillStyle='#e8c27a';ctx.stroke();ctx.fill()}
     else if(m.k==='port'){ctx.beginPath();ctx.rect(x-6,y-6,12,12);ctx.fillStyle=m.free?'#7be0a0':'#bfe6ff';ctx.stroke();ctx.fill();if(!m.free){ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x+4,y);ctx.moveTo(x,y-4);ctx.lineTo(x,y+4);ctx.strokeStyle='#2a6c9c';ctx.lineWidth=1.5;ctx.stroke()}}
+    else if(m.k==='city'){ctx.beginPath();ctx.roundRect(x-8,y-8,16,16,3);ctx.fillStyle='#fff';ctx.fill();ctx.fillStyle='#5ccaff';ctx.fillRect(x-5,y,3,5);ctx.fillRect(x-1,y-3,3,8);ctx.fillRect(x+3,y+1,3,4);ctx.beginPath();ctx.moveTo(x-6,y-2);ctx.lineTo(x-1,y-6);ctx.lineTo(x+6,y-3);ctx.strokeStyle='#ff7a59';ctx.lineWidth=1.6;ctx.stroke()}
     else if(m.k==='clim'){ctx.beginPath();ctx.arc(x,y,6.5,0,7);ctx.fillStyle=CLIM[m.ct].col;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.fill();ctx.stroke()}
     else{ctx.beginPath();ctx.moveTo(x-10,y+6);ctx.lineTo(x-3,y-7);ctx.lineTo(x+1,y-1);ctx.lineTo(x+4,y-5);ctx.lineTo(x+10,y+6);ctx.closePath();ctx.fillStyle='#9fe3c0';ctx.stroke();ctx.fill()}
     if(on){ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.strokeStyle='#ffd166';ctx.lineWidth=2;ctx.stroke()}
-    const nm=m.k==='clim'?CLIM[m.ct].zh.replace('氣候',''):m.zh.replace(/（.*）/,'');
+    const nm=m.k==='clim'?CLIM[m.ct].zh.replace('氣候',''):m.zh.replace(/（.*）/,'');if(m.k==='city'){if(on||vis(m.ll,ctr,1.0))label(m.city.zh,x+12,y,on?'#ffd166':'#ffc9d3',12);HITS.push({x,y,r:14,tipT:m.city.zh+'・雨溫圖',go:()=>openPop(cityHTML(m.city),m.ll,{focusM:m})});return}
     if(on||vis(m.ll,ctr,1.0))label(nm,x+12,y,on?'#ffd166':m.k==='clim'?CLIM[m.ct].col:'#f3f7fa',m.k==='clim'?11.5:12);
     HITS.push({x,y,r:14,tipT:m.k==='clim'?CLIM[m.ct].zh+'・'+m.zh:m.zh,go:()=>openPop(markHTML(m),m.ll,{focusM:m})});
   });
@@ -806,7 +917,7 @@ function countryHTML(f){
   if(mons.length)h+=`<h3>季風<small>Monsoon</small></h3>`+mons.map(m=>`<div class="card mon"><b>${m.zh}</b><i>${m.en}</i><p>${m.txt}</p></div>`).join('');
   h+=`<h3>附近洋流<small>Ocean currents</small></h3>`+(near.length?near.map(n=>curBtn(n.c,n.km)).join(''):`<p class="empty">附近沒有本圖收錄的主要大洋洋流（可能是內陸國，或位在較封閉的海域）。</p>`);
   if(season==='y'&&mons.some(m=>m.zh==='南亞季風'||m.zh==='東南亞季風'))h+=`<p class="empty" style="margin-top:6px">切換季節到「1月／7月」，可以看到會隨季風反向的北印度洋季風洋流。</p>`;
-  if(marks.length)h+=`<h3>相關考點</h3>`+marks.map(markBtn).join('');
+  if(marks.length)h+=`<h3>相關考點</h3>`+marks.map(m=>m.k==='city'?`<button class="card mk" data-city="${m.city.id}"><b>${m.city.zh}雨溫圖</b><i>${m.city.ty}</i></button>`:markBtn(m)).join('');
   if(tcs.length)h+=`<h3>熱帶氣旋</h3><div class="card tc"><p>常受 ${tcs.join('、')} 影響。</p></div>`;
   if(ENSOFX[f.en])h+=`<h3>聖嬰／反聖嬰</h3><div class="card"><p>${ENSOFX[f.en]}</p></div>`;
   return h;
@@ -814,7 +925,7 @@ function countryHTML(f){
 function waterHTML(ll){
   const w=waterName(ll),z=beltAt(ll[1],TABLE[season]),mo=monAt(ll[0],ll[1]);
   const near=CUR.filter(curOn).map(c=>({c,km:minDist([ll],c.d)})).filter(n=>n.km<700).sort((a,b)=>a.km-b.km);
-  const marks=MARKS.filter(m=>m.k!=='clim'&&minDist([ll],[m.ll])<900);
+  const marks=MARKS.filter(m=>m.k!=='clim'&&m.k!=='city'&&minDist([ll],[m.ll])<900);
   const tcs=TC.filter(c=>minDist([ll],c.d)<450);
   let h=`<div class="nm">${w.sea||w.ocean}</div><div class="en">${w.sea?w.sen+' ・ '+w.ocean+' '+w.oen:w.oen}</div><div class="co">約 ${fmt(ll[1],'N','S')} · ${fmt(ll[0],'E','W')}</div>`;
   h+=`<h3>重點</h3><div class="fact">${w.sea&&SEAFACT[w.sea]?SEAFACT[w.sea]:OCEANFACT[w.ocean]}</div>`;
@@ -835,6 +946,7 @@ function currentHTML(c){
   <h3>規律</h3><p class="empty">中低緯度的大洋：<b>大陸東岸多暖流、西岸多寒流</b>。點地圖上的「順時針／逆時針」符號看原因。</p>`;
 }
 function markHTML(m){
+  if(m.k==='city')return cityHTML(m.city);
   if(m.k==='clim'){const c=CLIM[m.ct];return `<div class="nm">${c.zh}</div><div class="en">${m.zh} ${m.en}</div><h3>成因</h3><div class="card mk"><p>${c.why}</p></div><h3>特徵</h3><div class="fact">${c.feat}</div><h3>同類型分布</h3>`+MARKS.filter(x=>x.k==='clim'&&x.ct===m.ct&&x!==m).map(markBtn).join('')+`<h3>其他氣候類型</h3>`+Object.keys(CLIM).filter(k=>k!==m.ct).map(k=>markBtn(MARKS.find(x=>x.k==='clim'&&x.ct===k))).join('')}
   const kind={fish:'世界四大漁場',desert:'沙漠・'+DK[m.dk],port:m.free?'不凍港':'冬季結冰港',rain:'雨影・焚風'}[m.k];
   let h=`<div class="nm">${m.zh}</div><div class="en">${m.en}</div><div class="chips"><span class="chip">${kind}</span></div><h3>重點</h3><div class="card mk">${m.body}</div>`;
@@ -876,7 +988,7 @@ function openModal(title,secs){
   $('mbody').innerHTML=secs.map((s,i)=>`<section id="ms${i}">${secs.length>1?`<h4>${i+1}. ${s[0]}</h4>`:''}${s[1]}</section>`).join('');
   MOD.hidden=false;$('mbody').scrollTop=0;$('mx').focus();
 }
-const closeModal=()=>{MOD.hidden=true};
+const closeModal=()=>{MOD.hidden=true;mq=null};
 $('mx').onclick=closeModal;
 MOD.addEventListener('click',e=>{if(e.target===MOD)closeModal()});
 $('mnav').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)$('ms'+b.dataset.s).scrollIntoView({behavior:'smooth',block:'start'})});
@@ -928,6 +1040,8 @@ POP.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-close')){closePop();return}
   if(b.dataset.i){const c=CUR[+b.dataset.i];openPop(currentHTML(c),c.d[Math.floor(c.d.length/2)],{focus:c})}
+  else if(b.dataset.reveal){const c=CITIES.find(x=>x.id===b.dataset.reveal);POP.innerHTML='<button class="x" data-close aria-label="關閉">✕</button>'+cityHTML(c,true)}
+  else if(b.dataset.city){const c=CITIES.find(x=>x.id===b.dataset.city);openPop(cityHTML(c),c.ll,{focusM:MARKS.find(m=>m.city===c)})}
   else if(b.dataset.m){const m=MARKS.find(m=>m.id===b.dataset.m);openPop(markHTML(m),m.ll,{focusM:m})}
   else if(b.dataset.q==='next')quizNext();
   else if(b.dataset.q==='skip'){quiz.done=true;quizReveal();renderQuiz(`<div class="fb no">${quiz.list[quiz.i].exp}</div>`)}
@@ -977,6 +1091,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.6,Math.min(3,z
 $('zin').onclick=()=>zoom=Math.min(3,zoom*1.25);
 $('zout').onclick=()=>zoom=Math.max(.6,zoom/1.25);
 $('bQuiz').onclick=startQuiz;
+$('bMCQ').onclick=startMCQ;
 
 /* line list (left) */
 const lnCol=(g,it)=>g.col||(it===ISO?'#7ef0ff':it===CONV[0]?'#ffcf5a':'#b98bff');
